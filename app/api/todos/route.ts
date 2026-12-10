@@ -1,23 +1,34 @@
 import { NextResponse } from "next/server";
+import { currentUserId, errorResponse, readJson } from "@/lib/api";
 import { readText, toTodo, todosCollection } from "@/lib/todos";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/todos  -> list all todos
-export async function GET() {
+// GET /api/todos            -> the user's active todos
+// GET /api/todos?view=trash -> the user's deleted todos (trash)
+export async function GET(request: Request) {
+  const userId = await currentUserId();
+  if (!userId) return errorResponse("צריך להתחבר", 401);
+
+  const trash = new URL(request.url).searchParams.get("view") === "trash";
   const col = await todosCollection();
-  const docs = await col.find().sort({ createdAt: 1 }).toArray();
+  const docs = await col
+    .find({ userId, deletedAt: trash ? { $ne: null } : null })
+    .sort(trash ? { deletedAt: -1 } : { createdAt: 1 })
+    .toArray();
   return NextResponse.json(docs.map(toTodo));
 }
 
-// POST /api/todos  { text }  -> create a todo
+// POST /api/todos  { text }  -> create a todo for the signed-in user
 export async function POST(request: Request) {
-  const text = readText(await request.json().catch(() => null));
-  if (!text) {
-    return NextResponse.json({ error: "text is required (1-1000 chars)" }, { status: 400 });
-  }
+  const userId = await currentUserId();
+  if (!userId) return errorResponse("צריך להתחבר", 401);
+
+  const text = readText(await readJson(request));
+  if (!text) return errorResponse("צריך לכתוב טקסט למשימה", 400);
+
   const col = await todosCollection();
-  const doc = { text, createdAt: new Date() };
+  const doc = { userId, text, createdAt: new Date(), deletedAt: null };
   const result = await col.insertOne(doc);
   return NextResponse.json(toTodo({ _id: result.insertedId, ...doc }), { status: 201 });
 }
