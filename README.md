@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div dir="rtl">
 
-## Getting Started
+# 📝 רשימת משימות — Next.js + MongoDB
 
-First, run the development server:
+אפליקציית To Do פשוטה: אתר של עמוד אחד, וצד שרת (API) שמתחבר למסד נתונים ב-MongoDB.
+אפשר להוסיף, לערוך ולמחוק משימות. כל שינוי נשמר במסד הנתונים, ולכן המשימות נשארות גם אחרי רענון של הדף.
+
+## ✨ מה האפליקציה עושה
+
+- בכניסה הראשונה מוצג רק כפתור **"+ הוסף משימה חדשה"**
+- **הוספה**: לוחצים על הכפתור, כותבים את הטקסט ולוחצים "הוסף"
+- **עריכה**: לוחצים "ערוך", משנים את הטקסט ולוחצים "שמור"
+- **מחיקה**: לוחצים "מחק"
+- כל פעולה שולחת בקשה ל-API, והשרת שומר את השינוי ב-MongoDB
+- בלי הרשמה ובלי התחברות
+
+## 🛠️ טכנולוגיות
+
+- **Next.js 15** (App Router): האתר וה-API באותו פרויקט
+- **TypeScript**
+- **MongoDB Atlas**, עם הספרייה הרשמית `mongodb`
+
+## 📁 מבנה הפרויקט
+
+</div>
+
+```
+app/
+  page.tsx                  # the only page (client side)
+  layout.tsx, globals.css   # layout, RTL and styles
+  api/todos/route.ts        # GET (list), POST (create)
+  api/todos/[id]/route.ts   # PUT (edit), DELETE (delete)
+lib/
+  mongodb.ts                # single shared MongoDB connection
+  todos.ts                  # helpers: mapping and validation
+.env.example                # example environment variables (no secrets)
+```
+
+<div dir="rtl">
+
+## 🔌 API
+
+| פעולה | בקשה | גוף הבקשה |
+|---|---|---|
+| קבלת כל המשימות | `GET /api/todos` | — |
+| יצירת משימה | `POST /api/todos` | `{ "text": "..." }` |
+| עריכת משימה | `PUT /api/todos/:id` | `{ "text": "..." }` |
+| מחיקת משימה | `DELETE /api/todos/:id` | — |
+
+## 🚀 איך מריצים
+
+### 1. מורידים את הפרויקט ומתקינים את התלויות
+
+</div>
+
+```bash
+git clone https://github.com/zivelharar/todo-app.git
+cd todo-app
+npm install
+```
+
+<div dir="rtl">
+
+### 2. מגדירים את החיבור למסד הנתונים
+
+יוצרים בתיקייה הראשית קובץ בשם `.env.local`, על בסיס `.env.example`:
+
+</div>
+
+```
+MONGODB_URI=mongodb+srv://USER:PASSWORD@your-cluster.mongodb.net/
+MONGODB_DB=todo_app
+```
+
+<div dir="rtl">
+
+- את כתובת החיבור לוקחים מ-MongoDB Atlas: **Connect ← Drivers**
+- ב-Atlas, תחת **Network Access**, צריך לאשר את כתובת ה-IP של המחשב
+- ⚠️ הקובץ `.env.local` כבר נמצא ב-`.gitignore`. **לא מעלים אותו ל-GitHub.**
+
+### 3. מריצים
+
+</div>
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+<div dir="rtl">
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+פותחים את http://localhost:3000 🎉
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+אין צורך ליצור את מסד הנתונים מראש. MongoDB יוצר את `todo_app` ואת האוסף `todos` אוטומטית כשנוצרת המשימה הראשונה.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+</div>
